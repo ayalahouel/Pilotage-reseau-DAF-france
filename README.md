@@ -14,13 +14,32 @@ Outil web autonome (un seul fichier HTML, sans serveur ni installation) qui synt
 
 ## Captures
 
-| Synthèse | Ventes vs objectifs |
-|---|---|
-| ![Synthèse](screenshots/01-synthese.png) | ![Ventes](screenshots/04-ventes-objectifs.png) |
-| **DPP Dealers** | **Bonus par société** |
-| ![DPP](screenshots/05-dpp-dealers.png) | ![Bonus](screenshots/03-bonus-societes.png) |
+### Synthèse
+![Synthèse de la semaine](screenshots/01-synthese.png)
 
-Autres vues : [résumé par concession](screenshots/02-resume-concessions.png), [Service Partners](screenshots/06-service-partners.png), [workforce](screenshots/07-workforce.png), [visites](screenshots/08-visites.png), [historique](screenshots/09-historique.png).
+### Résumé par concession
+![Résumé par concession](screenshots/02-resume-concessions.png)
+
+### Bonus de fin d'année par société
+![Bonus par société](screenshots/03-bonus-societes.png)
+
+### Ventes vs objectifs
+![Ventes vs objectifs](screenshots/04-ventes-objectifs.png)
+
+### DPP Dealers
+![Points DPP des concessionnaires](screenshots/05-dpp-dealers.png)
+
+### Service Partners
+![Service Partners](screenshots/06-service-partners.png)
+
+### Workforce
+![Effectifs techniciens et vendeurs](screenshots/07-workforce.png)
+
+### Visites prioritaires
+![Qui visiter en priorité](screenshots/08-visites.png)
+
+### Historique
+![Historique semaine par semaine](screenshots/09-historique.png)
 
 ## Utilisation
 
@@ -45,7 +64,11 @@ tools/gen_demo.py       générateur des données fictives
 screenshots/            captures floutées
 ```
 
-Après une modification de `src/` : `python build.py`.
+Après une modification de `src/` :
+
+```bash
+python build.py
+```
 
 ## Adapter à son réseau
 
