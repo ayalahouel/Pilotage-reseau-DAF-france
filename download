@@ -1,0 +1,10 @@
+# Ne jamais versionner de données réelles
+*.xlsx
+*.xlsm
+*.xls
+data/
+Historique pilotage*.xlsx
+historique-pilotage*.json
+Rapport reseau*.html
+tools/net_demo.js
+__pycache__/

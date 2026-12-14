@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilotage réseau DAF France</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1520);--panel:light-dark(#f1f4f8,#152030);--ink:light-dark(#0f1720,#e8eef6);--ink2:light-dark(#5a6573,#9ba8b9);--line:light-dark(#dde3ea,#26344a);--blue:light-dark(#0b3a78,#7eb0ff);--band:light-dark(#0b3a78,#0a2246);--good:light-dark(#0a8a1e,#41cf5f);--goodbg:light-dark(#dcf3df,#163a22);--warn:light-dark(#d99400,#f2b733);--warnbg:light-dark(#fff1cc,#3b3112);--ser:light-dark(#e2672c,#f58d5c);--crit:light-dark(#d1242d,#ff6d6d);--critbg:light-dark(#fbe1e1,#3d1a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+h3{font-size:17px;margin:18px 0 8px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+.muted{color:var(--ink2)}.small{font-size:13px}
+button,.btn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px;padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll{overflow-x:auto}
+@keyframes grow{from{width:0}}@keyframes fade{from{opacity:0;transform:translateY(6px)}}@keyframes slide{from{left:var(--from)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding-block:22px 26px}
+header .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(28px,4.4vw,46px)}
+.brand{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logo{background:#fff;border-radius:10px;padding:8px 12px;display:block;line-height:0}.logo img{width:clamp(96px,11vw,132px);height:auto}.logo .ph{display:inline-block;line-height:1;font:700 20px "Inter Tight",sans-serif;color:#0b3a78;letter-spacing:.06em;padding:14px 18px}
+header .wk{display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+.imp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.imp button{background:#fff;color:#0b3a78;border:0}
+.imp button.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+#drop{margin-top:16px;border:1.5px dashed rgba(255,255,255,.4);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+#drop.on{background:rgba(255,255,255,.1);border-color:#fff}
+.src{display:inline-flex;gap:6px;align-items:center;font-size:13px;background:rgba(255,255,255,.1);border-radius:6px;padding:3px 9px}
+.src b{font-weight:600}.src .dot{width:8px;height:8px;border-radius:50%;background:#7ee08f}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:20px}
+.kpi{background:rgba(255,255,255,.08);border-radius:12px;padding:14px 16px;cursor:pointer;border:0;color:#fff;text-align:left;min-height:auto;font-weight:400}
+.kpi:hover{background:rgba(255,255,255,.14)}
+.kpi .v{font:700 clamp(28px,3.4vw,40px)/1 "Inter Tight",sans-serif;display:block}
+.kpi .l{display:block;font-weight:600;margin-top:6px;font-size:14px}
+.kpi .n{display:block;font-size:13px;opacity:.78;margin-top:3px}
+.delta{font-size:12px;font-weight:700;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:middle}
+.up{color:#0a6b18;background:#c9f0cf}.dn{color:#a3141c;background:#ffd6d6}.eq{color:#555;background:#e6e6e6}
+#msg{font-size:13px;font-weight:600}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div class="brand"><span class="logo"><span class="ph">LOGO</span></span><div><span class="wk" id="wk">Semaine —</span><h1>Pilotage réseau DAF France</h1></div></div>
+   <div class="imp">
+    <input type="file" id="file" accept=".xlsx,.xlsm,.xls" multiple hidden>
+    <button id="pick">Importer les rapports de la semaine</button>
+    <button id="rep" class="ghost">Exporter le rapport (page web)</button>
+   </div>
+  </div>
+  <p style="margin:14px 0 0;font-size:13px;opacity:.85">Données de démonstration entièrement fictives : importez vos propres rapports pour voir votre réseau.</p>
+  <div id="drop"><span>Glissez ici les 4 exports Excel de la semaine (un ou plusieurs à la fois) :</span><span id="srcs"></span><span id="msg"></span></div>
+  <div class="kpis" id="kpis"></div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 12px;color:var(--ink2);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--blue);border-color:var(--blue)}
+main section{display:none;padding-block:26px 48px;animation:fade .35s}
+main section.on{display:block}
+.lead{color:var(--ink2);margin:0 0 18px;max-width:75ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{min-height:36px;border-radius:999px;font-size:14px;padding:0 12px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:12px;padding:16px 18px}
+.ins{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ins li{background:var(--panel);border-radius:10px;padding:12px 14px;border-left:4px solid var(--blue)}
+.ins li.c{border-color:var(--crit)}.ins li.w{border-color:var(--warn)}.ins li.g{border-color:var(--good)}
+.ins b{display:block;margin-bottom:2px}
+.rates{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px;font-size:14px;font-weight:600}
+.rates input{font:inherit;font-size:16px;width:90px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);color:var(--ink);text-align:right}
+#btab tr.g{cursor:pointer}#btab tr.g:hover td{background:var(--panel)}#btab tr.s td{font-size:13px;background:var(--panel)}
+#btab .car{display:inline-block;width:14px;color:var(--ink2);transition:transform .2s}#btab tr.g.open .car{transform:rotate(90deg)}
+.lab{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;padding:2px 7px;white-space:nowrap}
+</style>
+<nav><div class="wrap" id="tabs">
+ <a href="#synthese">Synthèse</a><a href="#ventes">Ventes vs objectifs</a><a href="#dpp">DPP Dealers</a><a href="#sp">Service Partners</a><a href="#workforce">Workforce</a><a href="#visites">Visites</a><a href="#historique">Historique</a>
+</div></nav>
+
+<main class="wrap">
+
+<style>
+.rows{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 200px;gap:10px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer;background:none;border:0;color:inherit;text-align:left;font-weight:400;min-height:38px;width:100%}
+.row:hover{background:var(--panel)}
+.row .nm{font-weight:600;font-size:14px;line-height:1.2}
+.row .nm small{display:block;font-weight:400;color:var(--ink2);font-size:12px}
+.trk{position:relative;height:22px;background:var(--panel);border-radius:4px}
+.row:hover .trk{background:var(--bg)}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:4px;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.mk{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--ink);opacity:.65}
+.mk span{position:absolute;top:-18px;left:4px;font-size:11px;white-space:nowrap;color:var(--ink2)}
+.val{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap;text-align:right;min-width:92px}
+.val b{font-size:15px}
+.c-good{background:var(--good)}.c-warn{background:var(--warn)}.c-ser{background:var(--ser)}.c-crit{background:var(--crit)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--ink2);margin:6px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "t t"}.row .nm{grid-area:n}.row .trk{grid-area:t}.row .val{grid-area:v}}
+@media(min-width:601px){#top5 .row{grid-template-columns:minmax(110px,170px) minmax(0,1fr) 130px}}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+.t th{text-align:left;font-size:12.5px;color:var(--ink2);font-weight:600;padding:6px 8px;border-bottom:1.5px solid var(--ink2)}
+.t td{padding:6px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.t td.n,.t th.n{text-align:right}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;padding:1px 7px}
+.b-B,.b-A,.b-ok{background:var(--goodbg);color:var(--good)}.b-C{background:var(--warnbg);color:var(--warn)}.b-D,.b-ko{background:var(--critbg);color:var(--crit)}
+</style>
+
+<section id="synthese">
+ <h2 id="s-title">Synthèse de la semaine</h2>
+ <p class="lead">Ce qu'il faut retenir, calculé automatiquement à partir des rapports importés. Cliquez sur une concession pour ouvrir sa fiche visite.</p>
+ <div class="grid2">
+  <div><h3 style="margin-top:0">À retenir</h3><ul class="ins" id="ins"></ul></div>
+  <div><h3 style="margin-top:0">Visites prioritaires</h3><div class="rows" id="top5"></div>
+   <p class="small muted">Score de priorité : réglable dans l'onglet Visites.</p></div>
+ </div>
+ <h3 style="margin-top:34px;font-size:21px">Résumé par concession</h3>
+ <p class="small muted" style="margin:0 0 8px">Les concessions en difficulté en premier. Cliquez sur une ligne pour sa fiche visite.</p>
+ <div class="scroll"><table class="t stack" id="rtab"></table></div>
+ <h3 style="margin-top:34px;font-size:21px">Bonus de fin d'année par société</h3>
+ <p class="small muted" style="margin:0 0 10px">Service Partners : nombre de techniciens × montant de la classe du site (D = 0 €). Le bonus volume des DAF Dealers vient du DPP Forecast. Cliquez sur une société pour voir le détail de ses sites.</p>
+ <div class="rates" id="rates">
+  <label>A (105 pts et plus) <input id="rA" type="number" min="0" step="50" inputmode="numeric"> €/tech</label>
+  <label>B (90 pts et plus) <input id="rB" type="number" min="0" step="50" inputmode="numeric"> €/tech</label>
+  <label>C (85 pts et plus) <input id="rC" type="number" min="0" step="50" inputmode="numeric"> €/tech</label>
+  <span class="chips" id="rbase" style="margin:0"><button class="chip on" data-b="dpp">Techniciens formés (DPP)</button><button class="chip" data-b="wf">Tous les techniciens (WorkForce)</button></span>
+ </div>
+ <div class="scroll"><table class="t" id="btab"></table></div>
+</section>
+
+<section id="ventes">
+ <h2>Performance de vente vs objectifs</h2>
+ <p class="lead">Potentiel facturé 2026 (facturé YTD + orderboard) rapporté à l'objectif annuel. Les flèches comparent à la dernière semaine publiée.</p>
+ <div class="chips" id="vsort"><button class="chip on" data-s="p">Trier par % de l'objectif</button><button class="chip" data-s="todo">Trier par reste à faire</button><button class="chip" data-s="vol">Trier par volume</button></div>
+ <div class="legend"><span><i class="c-crit"></i>moins de 60 %</span><span><i class="c-ser"></i>60 à 80 %</span><span><i class="c-warn"></i>80 à 100 %</span><span><i class="c-good"></i>100 % et plus</span></div>
+ <div class="rows" id="vrows"></div>
+ <h3>Par groupe et total</h3>
+ <div class="scroll"><table class="t stack" id="vtab"></table></div>
+</section>
+
+<section id="dpp">
+ <h2>DAF Dealers : points DPP, classe et bonus de fin d'année</h2>
+ <p class="lead">Les points KPI fixent la classe : 140 pts et plus = B (bonus × 0,85), 125 pts et plus = C (× 0,70), en dessous = D : <b>pas de bonus</b>, même avec de très bons volumes.</p>
+ <div class="chips" id="dfilt"><button class="chip on" data-f="all">Tous</button><button class="chip" data-f="table">Argent sur la table</button><button class="chip" data-f="near">À moins de 30 pts de la classe C</button></div>
+ <div class="rows" id="drows"></div>
+ <h3>Où les points se perdent</h3>
+ <p class="small muted">Points obtenus par KPI. Rouge = 0 pt, jaune = partiel, vert = maximum. La dernière ligne compte les dealers à 0.</p>
+ <div class="scroll"><table class="t" id="heat"></table></div>
+</section>
+
+<section id="sp">
+ <h2>Service Partners</h2>
+ <p class="lead">Classe C à 85 pts. Pour toucher un bonus, il faut aussi remplir la précondition (qualification, standards, formation…).</p>
+ <div class="grid2" style="align-items:start">
+  <div>
+   <div class="chips" id="sfilt"><button class="chip on" data-f="all">Tous</button><button class="chip" data-f="near">Proches de la classe C</button><button class="chip" data-f="blocked">Classe B/C sans bonus</button><button class="chip" data-f="na">Non évalués</button></div>
+   <input id="sq" type="search" placeholder="Rechercher un site ou un groupe" style="font:inherit;font-size:16px;width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);color:var(--ink);margin-bottom:10px">
+   <div class="rows" id="srows"></div>
+  </div>
+  <div class="card" id="spside"></div>
+ </div>
+</section>
+
+<style>
+.db{position:relative;height:22px}
+.db .ln{position:absolute;top:10px;height:3px;background:var(--line);animation:fade .6s both}
+.db .p,.db .q{position:absolute;top:4px;width:15px;height:15px;border-radius:50%;margin-left:-7px}
+.db .p{border:2.5px solid var(--blue);background:var(--bg)}
+.db .q{background:var(--blue);border:2px solid var(--bg);animation:slide 1s cubic-bezier(.2,.7,.2,1) both}
+</style>
+<section id="workforce">
+ <h2 id="w-title">Workforce</h2>
+ <p class="lead" id="w-lead"></p>
+ <div class="grid2" style="align-items:start">
+  <div><div class="legend"><span><i style="border:2px solid var(--blue);border-radius:50%"></i><span id="w-l1"></span></span><span><i style="background:var(--blue);border-radius:50%"></i><span id="w-l2"></span></span></div>
+   <div class="rows" id="wrows"></div></div>
+  <div><div class="card" style="background:var(--warnbg)" id="wwarn"></div><h3>Vendeurs camions neufs</h3><div class="scroll"><table class="t" id="wsales"></table></div></div>
+ </div>
+</section>
+
+<style>
+.wts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.wts label{display:block;background:var(--panel);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px}
+.wts input{width:100%;accent-color:var(--blue);min-height:28px}
+.wts output{float:right;color:var(--blue)}
+.sc{display:inline-grid;place-items:center;width:34px;height:28px;border-radius:6px;font-weight:700}
+</style>
+<section id="visites">
+ <h2>Qui visiter en priorité</h2>
+ <p class="lead">Chaque concession reçoit des points de priorité sur trois critères. Réglez l'importance de chaque critère : le classement se met à jour. Cliquez sur une ligne pour sa fiche visite.</p>
+ <div class="wts">
+  <label>Ventes vs objectif <output id="o1">×1</output><input type="range" id="w1" min="0" max="3" step="1" value="1"><span class="small muted">0 à 3 pts : 100 % et plus → 0 ; moins de 60 % → 3</span></label>
+  <label>Écart à la classe C (DPP) <output id="o2">×1</output><input type="range" id="w2" min="0" max="3" step="1" value="1"><span class="small muted">0 à 3 pts : classe C ou B → 0 ; plus de 60 pts manquants → 3</span></label>
+  <label>Baisse des techniciens <output id="o3">×0</output><input type="range" id="w3" min="0" max="3" step="1" value="0"><span class="small muted">0 à 2 pts : baisse de 5 à 15 % → 1 ; plus de 15 % → 2</span></label>
+ </div>
+ <div class="scroll"><table class="t stack" id="ptab"></table></div>
+</section>
+
+<section id="historique">
+ <h2>Historique semaine par semaine</h2>
+ <p class="lead">Chaque fois que vous importez un rapport d'activité, les chiffres clés de la semaine sont enregistrés ici, dans ce navigateur. On voit qui progresse et qui décroche.</p>
+ <div class="chips" style="margin-top:0"><button id="rep2">Exporter le rapport (page web)</button><button id="hexp">Exporter l'historique (Excel)</button><button id="himp">Importer un historique</button><button id="hclr">Effacer l'historique</button><input type="file" id="hfile" accept=".xlsx,.json" hidden></div>
+ <p class="small muted" id="hmsg"></p>
+ <div id="hist"></div>
+</section>
+</main>
+
+<style>
+#ov{position:fixed;inset:0;background:rgba(5,15,30,.55);z-index:20;display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+#ov.on{display:flex}
+#fiche{background:var(--bg);color:var(--ink);border-radius:14px;max-width:820px;width:100%;padding:22px clamp(16px,3vw,30px);animation:fade .25s}
+#fiche .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#fiche h2{font-size:clamp(22px,3vw,30px)}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.fg div{background:var(--panel);border-radius:10px;padding:10px 12px}
+.fg b{display:block;font:700 22px/1.1 "Inter Tight",sans-serif}
+.fg span{font-size:12.5px;color:var(--ink2)}
+.kchips{display:flex;flex-wrap:wrap;gap:5px}
+.kchips span{font-size:12.5px;border-radius:5px;padding:2px 7px}
+.k0{background:var(--critbg);color:var(--crit)}.kp{background:var(--warnbg);color:var(--warn)}.kf{background:var(--goodbg);color:var(--good)}
+#fiche ol{padding-left:20px;margin:6px 0}#fiche li{margin-bottom:5px}
+</style>
+<div id="ov" role="dialog" aria-modal="true" aria-labelledby="f-name"><div id="fiche"></div></div>
+
+<script>
+/*__XLSX__*/
+</script>
+<script>
+/*__PARSER__*/
+</script>
+<script>
+{
+const DEF = __DEFAULT__;
+/* Correspondance entre les 4 rapports : nom dans le rapport d'activité (k), code du site dans le DPP (dpp),
+   groupe dans le WorkForce (wf) et le Dealer Dashboard (dash), et sites Service Partner du groupe (sp).
+   Les valeurs ci-dessous correspondent aux données de démonstration : adaptez-les à votre réseau. */
+const NET = [
+ {k:"ATLAS NORD",n:"Atlas Nord",city:"Lille",dpp:"91001",wf:"Groupe Atlas",dash:"Groupe Atlas",sp:/^Atlas\b/i},
+ {k:"ATLAS EST",n:"Atlas Est",city:"Reims",dpp:"91002",wf:"Groupe Atlas",dash:"Groupe Atlas",sp:/^Atlas\b/i},
+ {k:"BOREAL TRUCKS",n:"Boreal Trucks",city:"Rennes",dpp:"91003",wf:"Groupe Boréal",dash:"Groupe Boréal",sp:/^Boréal\b/i},
+ {k:"CEDRE PL LYON",n:"Cedre PL Lyon",city:"Lyon",dpp:"91004",wf:"Groupe Cèdre",dash:"Groupe Cèdre",sp:/^Cèdre\b/i},
+ {k:"CEDRE PL GRENOBLE",n:"Cedre PL Grenoble",city:"Grenoble",dpp:"91005",wf:"Groupe Cèdre",dash:"Groupe Cèdre",sp:/^Cèdre\b/i},
+ {k:"DELTA POIDS LOURDS",n:"Delta Poids Lourds",city:"Bordeaux",dpp:"91006",wf:"Groupe Delta",dash:"Groupe Delta",sp:/^Delta\b/i},
+ {k:"EOLE TRUCKS",n:"Eole Trucks",city:"Nantes",dpp:"91007",wf:"Groupe Éole",dash:"Groupe Éole",sp:/^Éole\b/i},
+ {k:"FJORD VI",n:"Fjord VI",city:"Strasbourg",dpp:"91008",wf:"Groupe Fjord",dash:"Groupe Fjord",sp:/^Fjord\b/i},
+ {k:"FJORD VI METZ",n:"Fjord VI Metz",city:"Metz",dpp:"91009",wf:"Groupe Fjord",dash:"Groupe Fjord",sp:/^Fjord\b/i},
+ {k:"TRUCKS DIRECT PARIS",n:"Trucks Direct Paris",city:"Paris",dpp:"91010",wf:"Groupe Réseau direct",dash:"Groupe Réseau direct",sp:/^Réseau direct\b/i},
+ {k:"GARAGE DU PORT",n:"Garage Du Port",city:"Toulon"}
+];
+const P = window.DAFParse, nz = P.norm;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (v) => v == null ? "—" : Math.round(v * 100) + " %";
+const fmt = (v) => v == null ? "—" : Math.round(v).toLocaleString("fr-FR");
+const keur = (v) => !v ? "0 €" : (v >= 1e6 ? (v / 1e6).toLocaleString("fr-FR", {maximumFractionDigits: 2}) + " M€" : Math.round(v / 1000).toLocaleString("fr-FR") + " k€");
+const pcol = (p) => p == null ? "c-ser" : p < .6 ? "c-crit" : p < .8 ? "c-ser" : p < 1 ? "c-warn" : "c-good";
+const clsCol = (c) => c === "B" || c === "A" ? "c-good" : c === "C" ? "c-warn" : "c-crit";
+
+let D = JSON.parse(JSON.stringify(DEF)), SRC = {activity: "importé", dpp: "importé", workforce: "importé", dashboard: "importé"};
+let WEEKS = [], PREV = null;
+const store = {get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }};
+const st = {vsort: "p", dfilt: "all", sfilt: "all", sq: "", w: [1, 1, 0], rates: {A: 1000, B: 800, C: 500}, base: "dpp", open: new Set()};
+try { const r = JSON.parse(localStorage.getItem("daf-rates") || "null"); if (r && r.A != null) st.rates = r; } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem("daf-w") || "null"); if (Array.isArray(s)) st.w = s; } catch (e) {}
+
+/* ---------- model ---------- */
+function net() {
+  const A = D.activity, dp = D.dpp, wf = D.workforce, da = D.dashboard;
+  const tech = wf && wf.tech ? wf.tech.groups : [], dash = da ? da.rows : [];
+  return (A ? A.dealers : []).map((a) => {
+    const c = NET.find((x) => nz(x.k) === nz(a.name)) || {k: a.name, n: a.name.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase()), city: ""};
+    const dl = c.dpp && dp ? dp.dealers.find((x) => x.code === c.dpp) : null;
+    const g = c.wf ? tech.find((x) => nz(x.group).startsWith(nz(c.wf))) : null;
+    const ds = dash.find((x) => nz(x.group).startsWith(nz(c.dash || c.wf || "~")));
+    const sps = c.sp && dp ? dp.sps.filter((s) => c.sp.test(s.name)) : [];
+    return {key: nz(c.k), n: c.n, city: c.city, a, dl, g, ds, sps};
+  });
+}
+function prio(r) {
+  const p = r.a.progress, s = p == null ? 0 : p < .6 ? 3 : p < .8 ? 2 : p < 1 ? 1 : 0;
+  const gap = r.dl ? 125 - r.dl.total : 0, d = !r.dl || gap <= 0 ? 0 : gap < 40 ? 1 : gap < 60 ? 2 : 3;
+  const ch = r.g && r.g.prev ? (r.g.now - r.g.prev) / r.g.prev : 0, w = ch <= -.15 ? 2 : ch <= -.05 ? 1 : 0;
+  return {s, d, w, ch, score: s * st.w[0] + d * st.w[1] + w * st.w[2]};
+}
+const onTable = (dl) => dl && dl.bonusFy === 0 && (dl.tractorPerf || 0) >= 1 && dl.total < 125;
+function snapshot() {
+  const R = net(), A = D.activity, dp = D.dpp, t = D.workforce && D.workforce.tech;
+  const o = {week: A.week, date: A.date, savedAt: new Date().toISOString(), france: A.totals.france || null, net: {},
+    bonus: dp ? dp.dealers.reduce((s, x) => s + x.bonusFy, 0) : null, dealersC: dp ? dp.dealers.filter((x) => x.total >= 125).length : null,
+    spC: dp ? dp.sps.filter((x) => x.total >= 85).length : null, tech: t ? t.total.now : null, sp: {}};
+  R.forEach((r) => o.net[r.key] = {n: r.n, p: r.a.progress, todo: r.a.todo, pts: r.dl ? r.dl.total : null, cls: r.dl ? r.dl.cls : null, bonus: r.dl ? r.dl.bonusFy : null});
+  if (dp) dp.sps.forEach((s) => o.sp[s.code] = s.total);
+  return o;
+}
+const wkId = (A) => (A.date || "").slice(0, 4) + "-S" + String(A.week).padStart(2, "0");
+function pickPrev() {
+  const id = wkId(D.activity);
+  const older = WEEKS.filter((w) => w.id < id).sort((a, b) => a.id < b.id ? 1 : -1);
+  PREV = older[0] || null;
+}
+function dlt(cur, prev, unit, digits, inv) {
+  if (prev == null || cur == null) return "";
+  const v = cur - prev, r = +v.toFixed(digits || 0);
+  const c = r === 0 ? "eq" : (r > 0) !== !!inv ? "up" : "dn";
+  return `<span class="delta ${c}" title="vs semaine ${PREV ? PREV.week : ""}">${r > 0 ? "▲ +" : r < 0 ? "▼ " : "= "}${r === 0 ? "" : r.toLocaleString("fr-FR")}${r === 0 ? "" : unit || ""}</span>`;
+}
+
+/* ---------- header ---------- */
+function countUp(el, to, f) {
+  el.dataset.final = f(to);
+  const t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
+  const step = (t) => { const k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - (1 - k) ** 3; el.textContent = f(to * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function renderHeader() {
+  const A = D.activity, dp = D.dpp, t = D.workforce && D.workforce.tech, fr = A.totals.france || {};
+  $("#wk").textContent = `Semaine ${A.week} · données au ${A.date ? A.date.split("-").reverse().join("/") : "—"}`;
+  const pv = PREV;
+  const bonus = dp ? dp.dealers.reduce((s, x) => s + x.bonusFy, 0) : 0, paid = dp ? dp.dealers.filter((x) => x.bonusFy > 0).length : 0;
+  const dC = dp ? dp.dealers.filter((x) => x.total >= 125).length : 0, sC = dp ? dp.sps.filter((x) => x.total >= 85).length : 0;
+  const K = [
+    {v: fr.progress * 100, f: (x) => Math.round(x) + " %", l: "Ventes France vs objectif", n: `${fmt(fr.potential)} / ${fmt(fr.target)} unités`, d: pv && pv.france ? dlt(Math.round(fr.progress * 100), Math.round(pv.france.progress * 100), " pt") : "", go: "ventes"},
+    {v: fr.todo, f: (x) => fmt(x), l: "Unités encore à faire", n: `Orderboard 2027 : ${fmt(fr.obNext)}`, d: pv && pv.france ? dlt(fr.todo, pv.france.todo, "", 0, true) : "", go: "ventes"},
+    {v: bonus, f: (x) => keur(x), l: "Bonus DPP prévu fin d'année", n: `${paid} dealer${paid > 1 ? "s" : ""} sur ${dp ? dp.dealers.length : 0} le toucheront`, d: pv ? dlt(Math.round(bonus / 1000), pv.bonus == null ? null : Math.round(pv.bonus / 1000), " k€") : "", go: "dpp"},
+    {v: dC, f: (x) => Math.round(x) + " / " + (dp ? dp.dealers.length : 0), l: "Dealers en classe C ou mieux", n: "seuil : 125 pts", d: pv ? dlt(dC, pv.dealersC) : "", go: "dpp"},
+    {v: sC, f: (x) => Math.round(x) + " / " + (dp ? dp.sps.length : 0), l: "Service Partners en classe C ou mieux", n: `${dp ? dp.sps.filter((x) => x.bonus > 0).length : 0} touchent un bonus`, d: pv ? dlt(sC, pv.spC) : "", go: "sp"},
+    {v: t ? t.total.now : 0, f: (x) => fmt(x), l: "Techniciens dans le réseau", n: t ? `${t.total.prev} au ${t.prevLabel} (${t.total.now - t.total.prev > 0 ? "+" : ""}${t.total.now - t.total.prev})` : "", d: pv ? dlt(t ? t.total.now : null, pv.tech) : "", go: "workforce"}
+  ];
+  $("#kpis").innerHTML = K.map((k, i) => `<button class="kpi" data-go="${k.go}"><span class="v" id="kv${i}">0</span><span class="l">${k.l}${k.d}</span><span class="n">${esc(k.n)}</span></button>`).join("");
+  K.forEach((k, i) => countUp($("#kv" + i), k.v || 0, k.f));
+  const lab = {activity: "Rapport d'activité", dpp: "DPP Forecast", workforce: "WorkForce", dashboard: "Dealer Dashboard"};
+  const dat = {activity: A.date ? A.date.split("-").reverse().join("/") : "", dpp: dp && dp.asof ? dp.asof.replace(/-/g, "/") : "", workforce: t ? t.nowLabel.replace(/-/g, "/") : "", dashboard: ""};
+  $("#srcs").innerHTML = Object.keys(lab).map((k) => `<span class="src"><span class="dot" style="${SRC[k] === "importé" ? "" : "background:#ffd166"}"></span><b>${lab[k]}</b> ${esc(dat[k])}${SRC[k] === "importé" ? "" : " · " + esc(SRC[k])}</span>`).join(" ");
+}
+
+/* ---------- synthèse ---------- */
+function renderSynth() {
+  const R = net(), A = D.activity, dp = D.dpp, fr = A.totals.france || {}, nw = A.totals.network || {};
+  $("#s-title").textContent = `Synthèse de la semaine ${A.week}`;
+  const I = [];
+  const late = R.filter((r) => r.a.progress != null && r.a.progress < .7).sort((a, b) => a.a.progress - b.a.progress);
+  const over = R.filter((r) => r.a.progress >= 1).length;
+  I.push({c: fr.progress >= 1 ? "g" : fr.progress >= .9 ? "w" : "c", t: `Ventes : ${pct(fr.progress)} de l'objectif France (réseau ${pct(nw.progress)})`,
+    d: `Reste ${fmt(fr.todo)} unités. ${over} concessions dépassent 100 %. En retard : ${late.map((r) => `${esc(r.n)} (${pct(r.a.progress)})`).join(", ") || "aucune sous 70 %"}.`});
+  if (dp) {
+    const tb = R.filter((r) => onTable(r.dl)).sort((a, b) => b.dl.total - a.dl.total);
+    if (tb.length) I.push({c: "c", t: `De l'argent laissé sur la table : ${tb.length} dealers`, d: `Volumes tracteurs à l'objectif ou mieux, mais 0 € de bonus car classe D. Les plus proches de la classe C : ${tb.slice(0, 4).map((r) => `${esc(r.n)} (−${125 - r.dl.total} pts)`).join(", ")}.`});
+    const z = dp.dealerKpis.map((l, i) => ({l, m: dp.dealerMax[i], c: dp.dealers.filter((x) => x.kpi[i] === 0).length})).sort((a, b) => b.c - a.c || b.m - a.m).slice(0, 3);
+    I.push({c: "w", t: "Les KPI qui coûtent le plus de points", d: z.map((x) => `${x.l} : ${x.c}/${dp.dealers.length} dealers à 0 (${x.m} pts possibles)`).join(" · ") + "."});
+    const ok = dp.sps.filter((s) => s.precond).length, blk = dp.sps.filter((s) => s.total >= 85 && !s.precond).length;
+    I.push({c: "w", t: `Service Partners : précondition remplie pour ${ok} sur ${dp.sps.length}`, d: `${blk} sites sont déjà en classe C ou B mais ne touchent rien tant que la précondition n'est pas remplie.`});
+  }
+  const t = D.workforce && D.workforce.tech;
+  if (t) {
+    const ch = (t.total.now - t.total.prev) / t.total.prev, worst = t.groups.filter((g) => g.prev >= 10).map((g) => ({...g, c: (g.now - g.prev) / g.prev})).sort((a, b) => a.c - b.c).slice(0, 3);
+    I.push({c: ch < -.05 ? "c" : "g", t: `Workforce : ${t.total.now} techniciens (${ch > 0 ? "+" : ""}${Math.round(ch * 100)} % vs ${t.prevLabel})`, d: `Plus fortes baisses : ${worst.map((g) => `${esc(g.group)} ${Math.round(g.c * 100)} %`).join(", ")}. À confirmer : départs réels ou fiches pas à jour.`});
+  }
+  $("#ins").innerHTML = I.map((x) => `<li class="${x.c}"><b>${x.t}</b>${x.d}</li>`).join("");
+  const T = R.map((r) => ({r, p: prio(r)})).sort((a, b) => b.p.score - a.p.score || (a.r.a.progress || 0) - (b.r.a.progress || 0)).slice(0, 6);
+  renderResume(); renderBonus();
+  $("#top5").innerHTML = T.map(({r, p}) => `<button class="row" data-f="${esc(r.key)}"><span class="nm">${esc(r.n)}<small>${esc(r.city)}</small></span><span class="trk"><span class="fill ${pcol(r.a.progress)}" style="width:${Math.min(100, (r.a.progress || 0) * 100)}%"></span></span><span class="val"><b>${pct(r.a.progress)}</b> · ${r.dl ? r.dl.total + " pts " + r.dl.cls : "hors DPP"}</span></button>`).join("");
+}
+
+
+/* ---------- tableaux de résumé ---------- */
+const prioLab = (sc, mx) => sc >= mx * .7 && sc > 0 ? ["À visiter en priorité", "var(--critbg);color:var(--crit)"] : sc >= mx * .35 && sc > 0 ? ["À suivre", "var(--warnbg);color:var(--warn)"] : ["Sous contrôle", "var(--goodbg);color:var(--good)"];
+function renderResume() {
+  const loc = (D.workforce && D.workforce.tech && D.workforce.tech.byLoc) || {};
+  const T = net().map((r) => ({r, p: prio(r)})).sort((a, b) => b.p.score - a.p.score || (a.r.a.progress || 0) - (b.r.a.progress || 0));
+  const mx = Math.max(1, ...T.map((x) => x.p.score));
+  $("#rtab").innerHTML = `<thead><tr><th>Concession</th><th class="n">Ventes vs obj.</th><th class="n">Reste à faire</th><th class="n">Points DPP</th><th class="n">Bonus volume prévu</th><th class="n">Techniciens du site</th><th>Priorité</th></tr></thead><tbody>` +
+    T.map(({r, p}) => { const l = prioLab(p.score, mx), tc = r.dl && loc[r.dl.code];
+      return `<tr data-f="${esc(r.key)}" style="cursor:pointer"><td><b>${esc(r.n)}</b> <span class="muted small">${esc(r.city)}</span></td><td class="n"><span style="color:${(r.a.progress || 0) < .8 ? "var(--crit)" : "inherit"};font-weight:600">${pct(r.a.progress)}</span></td><td class="n">${fmt(Math.max(0, r.a.todo || 0))}</td><td class="n">${r.dl ? r.dl.total + ` <span class="badge b-${esc(r.dl.cls)}">${esc(r.dl.cls)}</span>` : "—"}</td><td class="n">${r.dl ? keur(r.dl.bonusFy) : "—"}</td><td class="n">${tc ? tc.now + ` <span class="muted small">(${tc.now - tc.prev >= 0 ? "+" : ""}${tc.now - tc.prev})</span>` : "—"}</td><td><span class="lab" style="background:${l[1]}">${l[0]} · ${p.score}</span></td></tr>`; }).join("") + "</tbody>";
+}
+function renderBonus() {
+  const dp = D.dpp; if (!dp) { $("#btab").innerHTML = ""; return; }
+  ["A", "B", "C"].forEach((k) => { if (document.activeElement !== $("#r" + k)) $("#r" + k).value = st.rates[k]; });
+  $("#rbase").querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c.dataset.b === st.base));
+  const loc = (D.workforce && D.workforce.tech && D.workforce.tech.byLoc) || {};
+  const R = net(), G = {};
+  const grp = (code, fb) => (loc[code] && loc[code].group) || fb || "Autres";
+  const get = (g) => G[g] || (G[g] = {g, sites: [], tech: 0, pot: 0, dpp: 0, vol: 0, cls: {A: 0, B: 0, C: 0}});
+  dp.sps.forEach((s) => {
+    const n = st.base === "dpp" ? (s.trained ?? (loc[s.code] || {}).now ?? 0) : ((loc[s.code] || {}).now ?? 0);
+    const rate = st.rates[s.cls] || 0, o = get(grp(s.code, s.name));
+    o.sites.push({...s, n, rate, b: n * rate}); o.tech += n; o.pot += n * rate; o.dpp += s.bonus || 0; if (o.cls[s.cls] != null) o.cls[s.cls]++;
+  });
+  R.forEach((r) => { if (!r.dl) return; const o = get(grp(r.dl.code, r.n)); o.vol += r.dl.bonusFy || 0; o.dealers = (o.dealers || []).concat([{...r.dl, n: (loc[r.dl.code] || {}).now}]); });
+  const L = Object.values(G).map((o) => ({...o, tot: o.pot + o.vol})).sort((a, b) => b.tot - a.tot || a.g.localeCompare(b.g));
+  const sum = (k) => L.reduce((s, o) => s + o[k], 0);
+  const e = (v) => v ? Math.round(v).toLocaleString("fr-FR") + " €" : "0 €";
+  $("#btab").innerHTML = `<thead><tr><th>Société</th><th class="n">Sites SP</th><th class="n">Sites SP A/B/C</th><th class="n">Techniciens retenus</th><th class="n">Bonus SP potentiel</th><th class="n">dont versé selon DPP</th><th class="n">Bonus volume dealers</th><th class="n">Total potentiel</th></tr></thead><tbody>` +
+    L.map((o) => { const op = st.open.has(o.g);
+      return `<tr class="g${op ? " open" : ""}" data-g="${esc(o.g)}"><td><span class="car">▸</span> <b>${esc(o.g)}</b></td><td class="n">${o.sites.length}</td><td class="n">${o.cls.A} / ${o.cls.B} / ${o.cls.C}</td><td class="n">${o.tech}</td><td class="n">${e(o.pot)}</td><td class="n">${e(o.dpp)}</td><td class="n">${e(o.vol)}</td><td class="n"><b>${e(o.tot)}</b></td></tr>` +
+        (op ? (o.dealers || []).map((d) => `<tr class="s"><td style="padding-left:28px">${esc(d.code)} – ${esc(d.name)} <span class="muted">@ ${esc(d.city)} · DAF Dealer</span></td><td class="n">${d.total} pts</td><td class="n"><span class="badge b-${esc(d.cls)}">${esc(d.cls)}</span></td><td class="n">${d.n ?? "—"}</td><td class="n muted">bonus volume →</td><td></td><td class="n"><b>${e(d.bonusFy)}</b></td><td></td></tr>`).join("") + o.sites.sort((a, b) => b.total - a.total).map((s) => `<tr class="s"><td style="padding-left:28px">${esc(s.code)} – ${esc(s.name)} <span class="muted">@ ${esc(s.city)}</span>${s.precond ? "" : ' <span class="muted">· précondition non remplie</span>'}</td><td class="n">${s.assessed ? s.total + " pts" : "non évalué"}</td><td class="n"><span class="badge b-${esc(s.cls)}">${esc(s.cls)}</span></td><td class="n">${s.n}</td><td class="n">${s.n} × ${e(s.rate)} = <b>${e(s.b)}</b></td><td class="n">${e(s.bonus)}</td><td></td><td></td></tr>`).join("") : ""); }).join("") +
+    `<tr style="font-weight:700;border-top:2px solid var(--ink2)"><td>Total réseau</td><td class="n">${dp.sps.length}</td><td class="n">${L.reduce((s, o) => s + o.cls.A, 0)} / ${L.reduce((s, o) => s + o.cls.B, 0)} / ${L.reduce((s, o) => s + o.cls.C, 0)}</td><td class="n">${sum("tech")}</td><td class="n">${e(sum("pot"))}</td><td class="n">${e(sum("dpp"))}</td><td class="n">${e(sum("vol"))}</td><td class="n">${e(sum("tot"))}</td></tr></tbody>`;
+}
+$("#btab").addEventListener("click", (e) => { const tr = e.target.closest("tr.g"); if (!tr) return; const g = tr.dataset.g; st.open.has(g) ? st.open.delete(g) : st.open.add(g); renderBonus(); });
+["A", "B", "C"].forEach((k) => $("#r" + k).addEventListener("input", (e) => { st.rates[k] = Math.max(0, +e.target.value || 0); try { localStorage.setItem("daf-rates", JSON.stringify(st.rates)); } catch (x) {} renderBonus(); }));
+$("#rbase").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; st.base = b.dataset.b; renderBonus(); });
+
+/* ---------- ventes ---------- */
+function renderSales() {
+  const R = net(), mx = Math.max(2, ...R.map((r) => r.a.progress || 0));
+  const S = {p: (a, b) => (b.a.progress || 0) - (a.a.progress || 0), todo: (a, b) => (b.a.todo || 0) - (a.a.todo || 0), vol: (a, b) => (b.a.target || 0) - (a.a.target || 0)}[st.vsort];
+  const scale = Math.min(mx, 2.2), m100 = 100 / scale;
+  $("#vrows").innerHTML = R.slice().sort(S).map((r) => {
+    const p = r.a.progress || 0, pv = PREV && PREV.net[r.key];
+    return `<button class="row" data-f="${esc(r.key)}"><span class="nm">${esc(r.n)}<small>${esc(r.city)}</small></span><span class="trk"><span class="fill ${pcol(p)}" style="width:${Math.min(100, p / scale * 100)}%"></span><span class="mk" style="left:${m100}%"></span></span><span class="val"><b>${pct(p)}</b>${pv ? dlt(Math.round(p * 100), Math.round(pv.p * 100), " pt") : ""}<br><span class="muted">${fmt(r.a.potential)} / ${fmt(r.a.target)} · reste ${fmt(Math.max(0, r.a.todo || 0))}</span></span></button>`;
+  }).join("");
+  const A = D.activity, rows = [...A.groups.map((g) => [g.name, g]), ["Total réseau", A.totals.network], ["Ventes directes", A.totals.direct], ["Total France", A.totals.france]].filter((x) => x[1]);
+  $("#vtab").innerHTML = `<thead><tr><th></th><th class="n">Commandes YTD</th><th class="n">Facturé YTD</th><th class="n">Orderboard</th><th class="n">Potentiel</th><th class="n">Objectif</th><th class="n">% objectif</th><th class="n">Reste à faire</th></tr></thead><tbody>` +
+    rows.map(([n, g]) => `<tr${n === "Total France" ? ' style="font-weight:700"' : ""}><td>${esc(n)}</td><td class="n">${fmt(g.orders)}</td><td class="n">${fmt(g.invoiced)}</td><td class="n">${fmt(g.ob)}</td><td class="n">${fmt(g.potential)}</td><td class="n">${fmt(g.target)}</td><td class="n">${pct(g.progress)}</td><td class="n">${fmt(g.todo)}</td></tr>`).join("") + "</tbody>";
+}
+
+/* ---------- DPP ---------- */
+function dname(x) { let n = x.name.replace(/ S\.A\.S\.?| S\.A\./g, ""); return n; }
+function renderDpp() {
+  const dp = D.dpp; if (!dp) { $("#drows").innerHTML = '<p class="muted">Importez le DPP Forecast.</p>'; return; }
+  const R = net(), byCode = Object.fromEntries(R.filter((r) => r.dl).map((r) => [r.dl.code, r]));
+  let L = dp.dealers.slice().sort((a, b) => b.total - a.total);
+  if (st.dfilt === "table") L = L.filter(onTable); if (st.dfilt === "near") L = L.filter((x) => x.total < 125 && x.total >= 95);
+  const sc = 180;
+  $("#drows").innerHTML = (L.length ? L : []).map((x, i) => {
+    const r = byCode[x.code], pv = PREV && r && PREV.net[r.key];
+    const note = x.bonusFy ? keur(x.bonusFy) : onTable(x) ? "0 € · volumes OK" : "0 €";
+    return `<button class="row" ${r ? `data-f="${esc(r.key)}"` : ""}><span class="nm">${esc(dname(x))}<small>${esc(x.city)}</small></span><span class="trk"><span class="fill ${clsCol(x.cls)}" style="width:${x.total / sc * 100}%"></span><span class="mk" style="left:${125 / sc * 100}%">${i === 0 ? "<span>C 125</span>" : ""}</span><span class="mk" style="left:${140 / sc * 100}%">${i === 0 ? "<span>B 140</span>" : ""}</span></span><span class="val"><b>${x.total} pts</b> <span class="badge b-${esc(x.cls)}">${esc(x.cls)}</span>${pv && pv.pts != null ? dlt(x.total, pv.pts) : ""}<br><span class="muted">${x.total < 125 ? "manque " + (125 - x.total) + " pts · " : ""}${note}</span></span></button>`;
+  }).join("") || '<p class="muted">Aucun dealer dans ce filtre.</p>';
+  const H = dp.dealers.slice().sort((a, b) => b.total - a.total);
+  const cell = (v, m) => `<td class="n" style="background:var(${v === 0 ? "--critbg" : v >= m ? "--goodbg" : "--warnbg"});text-align:center">${v}</td>`;
+  $("#heat").innerHTML = `<thead><tr><th>Dealer</th>${dp.dealerKpis.map((l, i) => `<th style="text-align:center;min-width:64px">${esc(l)}<br><span style="font-weight:400">/${dp.dealerMax[i]}</span></th>`).join("")}<th class="n">Total</th><th>Classe</th></tr></thead><tbody>` +
+    H.map((x) => `<tr><td style="white-space:nowrap">${esc(dname(x))} <span class="muted small">${esc(x.city)}</span></td>${x.kpi.map((v, i) => cell(v, dp.dealerMax[i])).join("")}<td class="n"><b>${x.total}</b></td><td><span class="badge b-${esc(x.cls)}">${esc(x.cls)}</span></td></tr>`).join("") +
+    `<tr style="font-weight:700"><td>Dealers à 0 pt</td>${dp.dealerKpis.map((_, i) => `<td style="text-align:center">${dp.dealers.filter((x) => x.kpi[i] === 0).length}</td>`).join("")}<td></td><td></td></tr></tbody>`;
+}
+
+/* ---------- SP ---------- */
+function renderSP() {
+  const dp = D.dpp; if (!dp) return;
+  let L = dp.sps.slice().sort((a, b) => a.total - b.total);
+  const f = st.sfilt;
+  if (f === "near") L = L.filter((s) => s.assessed && s.total < 85 && s.total >= 70);
+  if (f === "blocked") L = L.filter((s) => s.total >= 85 && !s.bonus);
+  if (f === "na") L = L.filter((s) => !s.assessed);
+  if (st.sq) L = L.filter((s) => nz(s.name + " " + s.city).includes(nz(st.sq)));
+  $("#srows").innerHTML = L.map((s) => {
+    const miss = dp.preLabels.filter((_, i) => !s.pre[i]);
+    const pv = PREV && PREV.sp ? PREV.sp[s.code] : null;
+    return `<div class="row" style="cursor:default"><span class="nm">${esc(s.name)}<small>${esc(s.city)} · ${s.precond ? "précondition OK" : "manque : " + esc(miss.join(", ") || "précondition")}</small></span><span class="trk"><span class="fill ${clsCol(s.cls)}" style="width:${s.total / 110 * 100}%"></span><span class="mk" style="left:${85 / 110 * 100}%"></span></span><span class="val"><b>${s.assessed ? s.total + " pts" : "non évalué"}</b> <span class="badge b-${esc(s.cls)}">${esc(s.cls)}</span>${pv != null ? dlt(s.total, pv) : ""}<br><span class="muted">${s.bonus ? keur(s.bonus) : s.total < 85 && s.assessed ? "manque " + (85 - s.total) + " pts" : "0 €"}</span></span></div>`;
+  }).join("") || '<p class="muted">Aucun site dans ce filtre.</p>';
+  const cnt = dp.preLabels.map((l, i) => ({l, c: dp.sps.filter((s) => !s.pre[i]).length})).sort((a, b) => b.c - a.c).filter((x) => x.c);
+  const z = dp.spKpis.map((l, i) => ({l, c: dp.sps.filter((s) => s.assessed && s.kpi[i] === 0).length})).sort((a, b) => b.c - a.c).slice(0, 3);
+  const by = (c) => dp.sps.filter((s) => s.cls === c).length;
+  $("#spside").innerHTML = `<h3 style="margin-top:0">Vue d'ensemble</h3>
+   <div class="fg" style="margin-top:0"><div><b>${by("A") + by("B")}</b><span>classe B ou mieux</span></div><div><b>${by("C")}</b><span>classe C</span></div><div><b>${by("D")}</b><span>classe D</span></div><div><b>${dp.sps.filter((s) => s.precond).length}</b><span>précondition remplie</span></div></div>
+   <h3>Ce qui bloque la précondition</h3>${cnt.map((x) => `<div class="row" style="cursor:default;grid-template-columns:minmax(0,1fr) 90px 40px"><span class="nm" style="font-weight:500">${esc(x.l)}</span><span class="trk"><span class="fill c-crit" style="width:${x.c / dp.sps.length * 100}%"></span></span><span class="val" style="min-width:0">${x.c}</span></div>`).join("")}
+   <h3>KPI le plus souvent à 0</h3><p class="small" style="margin:0">${z.map((x) => `${esc(x.l)} : ${x.c} sites`).join(" · ")}</p>`;
+}
+
+/* ---------- workforce ---------- */
+function renderWF() {
+  const W = D.workforce; if (!W || !W.tech) return;
+  const t = W.tech, G = t.groups.filter((g) => g.prev >= 5 || g.now >= 5).sort((a, b) => (a.now - a.prev) / (a.prev || 1) - (b.now - b.prev) / (b.prev || 1));
+  const mx = Math.max(...G.map((g) => Math.max(g.prev, g.now))) * 1.05;
+  $("#w-title").textContent = `Workforce : ${t.total.now} techniciens contre ${t.total.prev} au ${t.prevLabel}`;
+  $("#w-lead").textContent = `Techniciens enregistrés par groupe au ${t.nowLabel}, comparés au ${t.prevLabel}. Groupes classés de la plus forte baisse à la plus forte hausse.`;
+  $("#w-l1").textContent = t.prevLabel; $("#w-l2").textContent = t.nowLabel;
+  $("#wrows").innerHTML = G.map((g) => {
+    const a = g.prev / mx * 100, b = g.now / mx * 100, ch = g.prev ? (g.now - g.prev) / g.prev : 0;
+    return `<div class="row" style="cursor:default"><span class="nm">${esc(g.group)}</span><span class="db"><span class="ln" style="left:${Math.min(a, b)}%;width:${Math.abs(a - b)}%"></span><span class="p" style="left:${a}%"></span><span class="q" style="left:${b}%;--from:${a}%"></span></span><span class="val"><b>${g.now}</b> <span style="color:${ch <= -.15 ? "var(--crit)" : "var(--ink2)"}">${g.now - g.prev > 0 ? "+" : ""}${g.now - g.prev} (${Math.round(ch * 100)} %)</span></span></div>`;
+  }).join("");
+  $("#wwarn").innerHTML = `<b>À vérifier</b><p class="small" style="margin:4px 0 0">Une baisse de ${t.total.prev - t.total.now} techniciens peut venir de départs réels ou de fiches pas encore mises à jour dans DDPD. À confirmer avant de la présenter.</p>`;
+  const s = W.sales;
+  if (s) $("#wsales").innerHTML = `<thead><tr><th>Groupe</th><th class="n">${esc(s.prevLabel)}</th><th class="n">${esc(s.nowLabel)}</th><th class="n">Écart</th></tr></thead><tbody>` +
+    s.groups.slice().sort((a, b) => (a.now - a.prev) - (b.now - b.prev)).map((g) => `<tr><td>${esc(g.group)}</td><td class="n">${g.prev}</td><td class="n">${g.now}</td><td class="n">${g.now - g.prev > 0 ? "+" : ""}${g.now - g.prev || "="}</td></tr>`).join("") +
+    `<tr style="font-weight:700"><td>Total</td><td class="n">${s.total.prev}</td><td class="n">${s.total.now}</td><td class="n">${s.total.now - s.total.prev}</td></tr></tbody>`;
+}
+
+/* ---------- visites ---------- */
+function renderVisits() {
+  [1, 2, 3].forEach((i) => { $("#w" + i).value = st.w[i - 1]; $("#o" + i).textContent = "×" + st.w[i - 1]; });
+  const T = net().map((r) => ({r, p: prio(r)})).sort((a, b) => b.p.score - a.p.score || (a.r.a.progress || 0) - (b.r.a.progress || 0));
+  const mxs = Math.max(1, ...T.map((x) => x.p.score));
+  $("#ptab").innerHTML = `<thead><tr><th>#</th><th>Concession</th><th class="n">Ventes vs obj.</th><th class="n">Points DPP</th><th class="n">Techniciens (groupe)</th><th class="n">Bonus prévu</th><th class="n">Priorité</th></tr></thead><tbody>` +
+    T.map(({r, p}, i) => `<tr data-f="${esc(r.key)}" style="cursor:pointer"><td>${i + 1}</td><td><b>${esc(r.n)}</b> <span class="muted small">${esc(r.city)}</span></td><td class="n">${pct(r.a.progress)}</td><td class="n">${r.dl ? r.dl.total + " " : "—"}${r.dl ? `<span class="badge b-${esc(r.dl.cls)}">${esc(r.dl.cls)}</span>` : ""}</td><td class="n">${r.g ? `${r.g.now} (${Math.round(p.ch * 100)} %)` : "—"}</td><td class="n">${r.dl ? keur(r.dl.bonusFy) : "—"}</td><td class="n"><span class="sc" style="background:${p.score >= mxs * .7 ? "var(--critbg);color:var(--crit)" : p.score >= mxs * .35 ? "var(--warnbg);color:var(--warn)" : "var(--goodbg);color:var(--good)"}">${p.score}</span></td></tr>`).join("") + "</tbody>";
+}
+
+/* ---------- fiche visite ---------- */
+function fiche(key) {
+  const r = net().find((x) => x.key === key); if (!r) return;
+  const a = r.a, dl = r.dl, dp = D.dpp, pv = PREV && PREV.net[r.key];
+  const todo = [];
+  if (a.progress != null && a.progress < 1) todo.push(`Ventes à ${pct(a.progress)} de l'objectif : il reste <b>${fmt(a.todo)} unités</b> à facturer. Orderboard ${a.obNext != null ? "2027 déjà constitué : " + fmt(a.obNext) : ""}.`);
+  else todo.push(`Objectif de vente dépassé (${pct(a.progress)}) : le féliciter, et préparer l'objectif suivant (orderboard 2027 : ${fmt(a.obNext)}).`);
+  if (dl) {
+    const z = dl.kpi.map((v, i) => ({l: dp.dealerKpis[i], v, m: dp.dealerMax[i]})).filter((k) => k.v < k.m).sort((x, y) => (y.m - y.v) - (x.m - x.v));
+    if (dl.total < 125) todo.push(`DPP : il manque <b>${125 - dl.total} pts</b> pour la classe C. Points à aller chercher : ${z.slice(0, 4).map((k) => `${esc(k.l)} (+${k.m - k.v})`).join(", ")}.`);
+    else if (dl.total < 140) todo.push(`DPP en classe C : ${140 - dl.total} pts de plus pour la classe B (bonus × 0,85 au lieu de × 0,70). Pistes : ${z.slice(0, 3).map((k) => `${esc(k.l)} (+${k.m - k.v})`).join(", ")}.`);
+    if (onTable(dl)) todo.push(`Volumes tracteurs à ${pct(dl.tractorPerf)} de l'objectif, mais <b>0 € de bonus</b> tant que la classe reste D : c'est l'argument principal de la visite.`);
+  }
+  if (r.g && r.g.prev) { const ch = (r.g.now - r.g.prev) / r.g.prev; if (ch <= -.05) todo.push(`Techniciens du groupe ${esc(r.g.group)} : ${r.g.prev} → ${r.g.now} (${Math.round(ch * 100)} %). Vérifier départs et recrutements.`); }
+  const spl = r.sps.filter((s) => s.total < 85 && s.assessed);
+  if (spl.length) todo.push(`Service Partners du groupe sous la classe C : ${spl.map((s) => `${esc(s.city || s.name)} (${s.total} pts)`).join(", ")}.`);
+  const kchips = dl ? dl.kpi.map((v, i) => `<span class="${v === 0 ? "k0" : v >= dp.dealerMax[i] ? "kf" : "kp"}">${esc(dp.dealerKpis[i])} ${v}/${dp.dealerMax[i]}</span>`).join("") : "";
+  $("#fiche").innerHTML = `<div class="hd"><div><span class="muted small">Fiche visite · semaine ${D.activity.week}</span><h2 id="f-name">${esc(r.n)}</h2><span class="muted">${esc(r.city)}${dl ? " · " + esc(dl.code) : ""}${r.ds && r.ds.rank ? " · classement usine " + r.ds.rank + (r.ds.rankPrev ? " (" + r.ds.rankPrev + " fin 2025)" : "") : ""}</span></div><div style="display:flex;gap:6px"><button id="fcopy">Copier</button><button id="fclose" aria-label="Fermer">Fermer</button></div></div>
+   <div class="fg">
+    <div><b>${pct(a.progress)}${pv ? dlt(Math.round(a.progress * 100), Math.round(pv.p * 100), " pt") : ""}</b><span>ventes vs objectif (${fmt(a.potential)} / ${fmt(a.target)})</span></div>
+    <div><b>${fmt(Math.max(0, a.todo || 0))}</b><span>unités encore à faire</span></div>
+    <div><b>${dl ? dl.total + " pts" : "—"} ${dl ? `<span class="badge b-${esc(dl.cls)}">${esc(dl.cls)}</span>` : ""}</b><span>${dl ? (dl.total < 125 ? "manque " + (125 - dl.total) + " pts pour C" : "classe atteinte") : "pas de DPP dealer"}</span></div>
+    <div><b>${dl ? keur(dl.bonusFy) : "—"}</b><span>bonus DPP prévu fin d'année</span></div>
+    <div><b>${r.g ? r.g.now : "—"}</b><span>techniciens groupe${r.g ? " (" + r.g.prev + " au " + esc(D.workforce.tech.prevLabel) + ")" : ""}</span></div>
+    <div><b>${fmt(a.inv_prev ?? a.invPrev)}</b><span>facturé en ${(+(D.activity.date || "2026").slice(0, 4)) - 1}</span></div>
+   </div>
+   <h3>Sujets à aborder</h3><ol>${todo.map((x) => `<li>${x}</li>`).join("")}</ol>
+   ${dl ? `<h3>Points DPP par KPI</h3><div class="kchips">${kchips}</div>` : ""}
+   ${r.sps.length ? `<h3>Sites Service Partner du groupe</h3><div class="kchips">${r.sps.map((s) => `<span class="${s.total >= 85 ? "kf" : s.total >= 70 ? "kp" : "k0"}">${esc(s.city || s.name)} ${s.assessed ? s.total + " pts" : "non évalué"}</span>`).join("")}</div>` : ""}
+   <p class="small muted" id="fmsg" style="margin-top:14px"></p>`;
+  $("#ov").classList.add("on"); $("#fclose").focus();
+  $("#fclose").onclick = closeF;
+  $("#fcopy").onclick = async () => {
+    const txt = `Fiche visite ${r.n} (${r.city}) – semaine ${D.activity.week}\n` + $("#fiche").innerText.split("\n").slice(3).join("\n");
+    try { await navigator.clipboard.writeText(txt); $("#fmsg").textContent = "Fiche copiée : vous pouvez la coller dans un mail ou un document."; } catch (e) { $("#fmsg").textContent = "La copie n'est pas autorisée ici : sélectionnez le texte à la main."; }
+  };
+}
+function closeF() { $("#ov").classList.remove("on"); }
+$("#ov").addEventListener("click", (e) => { if (e.target.id === "ov") closeF(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeF(); });
+
+/* ---------- historique ---------- */
+function renderHist() {
+  const el = $("#hist");
+  const W = WEEKS.slice().sort((a, b) => a.id < b.id ? -1 : 1).slice(-12);
+  if (W.length < 2) { el.innerHTML = `<div class="card"><b>${W.length ? "1 semaine publiée" : "Aucune semaine publiée pour l'instant"}</b><p class="small" style="margin:4px 0 0">Importez les rapports chaque semaine : la semaine s'enregistre toute seule. Dès la deuxième semaine, vous verrez ici l'évolution de chaque concession, et des flèches ▲▼ apparaîtront partout dans l'outil. Pour retrouver l'historique sur un autre ordinateur, utilisez « Exporter » puis « Importer ».</p></div>`; return; }
+  const ys = W.map((w) => w.france ? w.france.progress * 100 : null), lo = Math.min(...ys) - 3, hi = Math.max(...ys, 100) + 3;
+  el.innerHTML = `<h3 style="margin-top:0">Ventes France vs objectif</h3><div class="rows">${W.map((w, i) => `<div class="row" style="cursor:default;grid-template-columns:80px minmax(0,1fr) 70px"><span class="nm">S${w.week}</span><span class="trk"><span class="fill ${pcol(ys[i] / 100)}" style="width:${Math.min(100, ys[i] / 1.2)}%"></span><span class="mk" style="left:${100 / 1.2}%"></span></span><span class="val" style="min-width:0"><b>${Math.round(ys[i])} %</b></span></div>`).join("")}</div>
+   <h3>Par concession (% de l'objectif)</h3><div class="scroll"><table class="t"><thead><tr><th>Concession</th>${W.map((w) => `<th class="n">S${w.week}</th>`).join("")}<th class="n">Évolution</th></tr></thead><tbody>${Object.keys(W[W.length - 1].net).map((k) => {
+     const v = W.map((w) => w.net[k] ? w.net[k].p : null), f = v.find((x) => x != null), l = v[v.length - 1];
+     return `<tr><td>${esc(W[W.length - 1].net[k].n)}</td>${v.map((x) => `<td class="n">${x == null ? "—" : Math.round(x * 100)}</td>`).join("")}<td class="n">${f != null && l != null ? dlt(Math.round(l * 100), Math.round(f * 100), " pt") : ""}</td></tr>`;
+   }).join("")}</tbody></table></div>`;
+}
+
+/* ---------- routing & events ---------- */
+const VIEWS = ["synthese", "ventes", "dpp", "sp", "workforce", "visites", "historique"];
+function route() {
+  const h = location.hash.slice(1), v = VIEWS.includes(h) ? h : "synthese";
+  VIEWS.forEach((x) => document.getElementById(x).classList.toggle("on", x === v));
+  document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + v));
+  render(v);
+}
+function render(v) {
+  ({synthese: renderSynth, ventes: renderSales, dpp: renderDpp, sp: renderSP, workforce: renderWF, visites: renderVisits, historique: renderHist})[v]();
+}
+function renderAll() { pickPrev(); renderHeader(); route(); }
+addEventListener("hashchange", route);
+document.addEventListener("click", (e) => {
+  const f = e.target.closest("[data-f]"); if (f && !e.target.closest(".chips")) { fiche(f.dataset.f); return; }
+  const g = e.target.closest("[data-go]"); if (g) { location.hash = g.dataset.go; return; }
+});
+const chips = (id, key, attr, fn) => $(id).addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (!b) return; st[key] = b.dataset[attr]; $(id).querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === b)); fn(); });
+chips("#vsort", "vsort", "s", renderSales); chips("#dfilt", "dfilt", "f", renderDpp); chips("#sfilt", "sfilt", "f", renderSP);
+$("#sq").addEventListener("input", (e) => { st.sq = e.target.value; renderSP(); });
+[1, 2, 3].forEach((i) => $("#w" + i).addEventListener("input", (e) => { st.w[i - 1] = +e.target.value; try { localStorage.setItem("daf-w", JSON.stringify(st.w)); } catch (x) {} renderVisits(); }));
+
+/* ---------- import ---------- */
+const loadX = async () => { if (!window.XLSX) throw new Error("lecteur Excel absent"); return window.XLSX; };
+async function importFiles(files) {
+  const msg = $("#msg"); msg.textContent = "Lecture des fichiers…";
+  try {
+    const X = await loadX(), done = [], bad = [];
+    for (const f of files) {
+      try {
+        const wb = X.read(await f.arrayBuffer(), {type: "array"}), k = P.detect(X, wb);
+        if (!k) { bad.push(f.name); continue; }
+        D[k] = P[k](X, wb); SRC[k] = "importé"; done.push(k);
+      } catch (err) { bad.push(f.name); }
+    }
+    let saved = false;
+    if (done.length) {
+      store.set("daf-latest", {data: D, src: SRC});
+      if (D.activity && D.activity.week) {
+        const snap = snapshot(), id = wkId(D.activity);
+        WEEKS = WEEKS.filter((w) => w.id !== id).concat([{id, ...snap}]);
+        saved = store.set("daf-weeks", WEEKS);
+      }
+    }
+    msg.textContent = (done.length ? `${done.length} rapport${done.length > 1 ? "s" : ""} lu${done.length > 1 ? "s" : ""}.` : "") + (saved ? ` Semaine ${D.activity.week} enregistrée dans l'historique.` : "") + (bad.length ? ` Non reconnu : ${bad.join(", ")}.` : "");
+    renderAll();
+  } catch (err) { msg.textContent = "Lecture impossible : " + err.message; }
+}
+$("#pick").onclick = () => $("#file").click();
+$("#file").onchange = (e) => { if (e.target.files.length) importFiles([...e.target.files]); e.target.value = ""; };
+const dz = $("header");
+["dragenter", "dragover"].forEach((t) => dz.addEventListener(t, (e) => { e.preventDefault(); $("#drop").classList.add("on"); }));
+["dragleave", "drop"].forEach((t) => dz.addEventListener(t, (e) => { e.preventDefault(); $("#drop").classList.remove("on"); }));
+dz.addEventListener("drop", (e) => { const f = [...(e.dataTransfer.files || [])]; if (f.length) importFiles(f); });
+
+
+/* ---------- export du rapport en page web ---------- */
+function exportReport() {
+  const A = D.activity, dd = (s) => s ? s.split("-").reverse().join("/") : "";
+  renderHeader(); renderSynth(); renderHist();
+  const kp = $("#kpis").cloneNode(true);
+  kp.querySelectorAll(".v").forEach((v) => { v.textContent = v.dataset.final || v.textContent; v.removeAttribute("id"); });
+  kp.querySelectorAll("button.kpi").forEach((b) => { const d = document.createElement("div"); d.className = "kpi"; d.innerHTML = b.innerHTML; b.replaceWith(d); });
+  const keep = new Set(st.open); st.open = new Set(); renderBonus();
+  const groups = [...$("#btab").querySelectorAll("tr.g")].map((r) => r.dataset.g);
+  st.open = new Set(groups); renderBonus();
+  const bt = $("#btab").cloneNode(true); st.open = keep; renderBonus();
+  bt.querySelectorAll("tr.g").forEach((r) => r.classList.remove("open")); bt.querySelectorAll("tr.s").forEach((r) => r.hidden = true);
+  const rt = $("#rtab").cloneNode(true); rt.querySelectorAll("[data-f]").forEach((r) => { r.removeAttribute("data-f"); r.style.cursor = ""; });
+  const ins = $("#ins").cloneNode(true);
+  const hasHist = WEEKS.length >= 2, hist = $("#hist").cloneNode(true);
+  const css = [...document.querySelectorAll("style")].map((s) => s.textContent).join("\n");
+  const logo = $(".logo").innerHTML;
+  const lab = {activity: "Rapport d'activité " + dd(A.date), dpp: D.dpp && D.dpp.asof ? "DPP Forecast " + D.dpp.asof.replace(/-/g, "/") : "", workforce: D.workforce && D.workforce.tech ? "WorkForce " + D.workforce.tech.nowLabel.replace(/-/g, "/") : ""};
+  const now = new Date(), gen = now.toLocaleDateString("fr-FR") + " à " + now.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport réseau DAF France – semaine ${A.week}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>${css}
+.kpi{cursor:default}.kpi:hover{background:rgba(255,255,255,.08)}
+.rep section{display:block;padding-block:22px 10px}
+.rep h2{margin-bottom:10px}
+footer{padding-block:24px 40px;color:var(--ink2);font-size:13px}
+@media print{header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.fill,.badge,.lab,.delta{-webkit-print-color-adjust:exact;print-color-adjust:exact}#btab tr.s{display:table-row!important}}
+</style></head><body>
+<header><div class="wrap"><div class="top"><div class="brand"><span class="logo">${logo}</span><div><span class="wk">Semaine ${A.week} · données au ${esc(dd(A.date))}</span><h1>Rapport réseau DAF France</h1></div></div></div>
+<div class="kpis">${kp.innerHTML}</div></div></header>
+<main class="wrap rep">
+<section><h2>À retenir cette semaine</h2><ul class="ins">${ins.innerHTML}</ul></section>
+<section><h2>Résumé par concession</h2><p class="small muted" style="margin:0 0 8px">Les concessions en difficulté en premier.</p><div class="scroll"><table class="t stack">${rt.innerHTML}</table></div></section>
+<section><h2>Bonus de fin d'année par société</h2><p class="small muted" style="margin:0 0 8px">Service Partners : techniciens ${st.base === "dpp" ? "formés (DPP)" : "(WorkForce)"} × montant de la classe (A ${st.rates.A} €, B ${st.rates.B} €, C ${st.rates.C} €, D 0 €). Bonus volume des DAF Dealers selon le DPP Forecast. Cliquez sur une société pour voir ses sites.</p><div class="scroll"><table class="t" id="btab">${bt.innerHTML}</table></div></section>
+${hasHist ? `<section><h2>Historique semaine par semaine</h2>${hist.innerHTML}</section>` : ""}
+<footer>Rapport généré le ${esc(gen)} à partir de : ${Object.values(lab).filter(Boolean).map(esc).join(" · ")}.</footer>
+</main>
+<script>document.getElementById("btab").addEventListener("click",function(e){var r=e.target.closest("tr.g");if(!r)return;r.classList.toggle("open");var n=r.nextElementSibling;while(n&&n.classList.contains("s")){n.hidden=!r.classList.contains("open");n=n.nextElementSibling;}});<\/script>
+</body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type: "text/html"}));
+  a.download = `Rapport reseau DAF S${String(A.week).padStart(2, "0")}.html`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const m = `Rapport de la semaine ${A.week} exporté en page web.`; $("#msg").textContent = m; $("#hmsg").textContent = m;
+  route();
+}
+$("#rep").onclick = exportReport; $("#rep2").onclick = exportReport;
+
+/* ---------- historique : export / import ---------- */
+$("#hexp").onclick = () => {
+  const X = window.XLSX, W = WEEKS.slice().sort((a, b) => a.id < b.id ? -1 : 1);
+  if (!W.length) { $("#hmsg").textContent = "Rien à exporter : importez d'abord un rapport d'activité."; return; }
+  const wb = X.utils.book_new(), last = W[W.length - 1], keys = Object.keys(last.net);
+  const sheet = (rows, widths) => { const ws = X.utils.aoa_to_sheet(rows); ws["!cols"] = widths.map((w) => ({wch: w})); return ws; };
+  const r1 = [["Semaine", "Date des données", "Ventes France (% objectif)", "Unités encore à faire", "Bonus DPP prévu (€)", "Dealers classe C ou mieux", "Service Partners classe C ou mieux", "Techniciens"]]
+    .concat(W.map((w) => ["S" + w.week, w.date || "", w.france ? Math.round(w.france.progress * 1000) / 10 : "", w.france ? Math.max(0, w.france.todo) : "", w.bonus == null ? "" : Math.round(w.bonus), w.dealersC ?? "", w.spC ?? "", w.tech ?? ""]));
+  X.utils.book_append_sheet(wb, sheet(r1, [10, 16, 24, 20, 20, 24, 32, 12]), "Résumé par semaine");
+  const byWeek = (f) => [["Concession"].concat(W.map((w) => "S" + w.week))].concat(keys.map((k) => [last.net[k].n].concat(W.map((w) => w.net[k] ? f(w.net[k]) : ""))));
+  X.utils.book_append_sheet(wb, sheet(byWeek((x) => x.p == null ? "" : Math.round(x.p * 1000) / 10), [26].concat(W.map(() => 9))), "Ventes (% objectif)");
+  X.utils.book_append_sheet(wb, sheet(byWeek((x) => x.todo == null ? "" : Math.max(0, x.todo)), [26].concat(W.map(() => 9))), "Reste à faire");
+  X.utils.book_append_sheet(wb, sheet(byWeek((x) => x.pts == null ? "" : x.pts), [26].concat(W.map(() => 9))), "Points DPP");
+  const lat = JSON.stringify({data: D, src: SRC}), chunks = [];
+  for (let i = 0; i < lat.length; i += 30000) chunks.push(lat.slice(i, i + 30000));
+  const data = [["ne pas modifier : sert à réimporter l'historique dans l'outil"]].concat(W.map((w) => [w.id, JSON.stringify(w)]), [["__latest__"].concat(chunks)]);
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(data), "_data");
+  wb.Workbook = {Sheets: wb.SheetNames.map((n) => ({Hidden: n === "_data" ? 1 : 0}))};
+  const d = new Date();
+  X.writeFile(wb, `Historique pilotage DAF ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.xlsx`);
+  $("#hmsg").textContent = `${W.length} semaine${W.length > 1 ? "s" : ""} exportée${W.length > 1 ? "s" : ""} dans un fichier Excel.`;
+};
+$("#himp").onclick = () => $("#hfile").click();
+$("#hfile").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    let x;
+    if (/\.json$/i.test(f.name)) x = JSON.parse(await f.text());
+    else {
+      const wb = window.XLSX.read(await f.arrayBuffer(), {type: "array"}), ws = wb.Sheets["_data"];
+      if (!ws) throw new Error();
+      const rows = window.XLSX.utils.sheet_to_json(ws, {header: 1, defval: ""}).slice(1);
+      const lr = rows.find((r) => r[0] === "__latest__");
+      x = {app: "pilotage-reseau-daf", weeks: rows.filter((r) => r[0] && r[0] !== "__latest__").map((r) => JSON.parse(r[1])), latest: lr ? JSON.parse(lr.slice(1).join("")) : null};
+    }
+    if (!x || x.app !== "pilotage-reseau-daf" || !Array.isArray(x.weeks)) throw new Error();
+    const m = new Map(WEEKS.map((w) => [w.id, w])); x.weeks.forEach((w) => { if (w && w.id) m.set(w.id, w); });
+    WEEKS = [...m.values()]; store.set("daf-weeks", WEEKS);
+    const newest = WEEKS.slice().sort((a, b) => a.id < b.id ? 1 : -1)[0];
+    if (x.latest && x.latest.data && x.latest.data.activity && newest && wkId(x.latest.data.activity) >= wkId(D.activity)) { D = x.latest.data; SRC = x.latest.src || SRC; store.set("daf-latest", {data: D, src: SRC}); }
+    $("#hmsg").textContent = `Historique importé : ${x.weeks.length} semaine${x.weeks.length > 1 ? "s" : ""}.`;
+    renderAll();
+  } catch (err) { $("#hmsg").textContent = "Ce fichier n'est pas un historique exporté par cet outil (fichier Excel « Historique pilotage DAF »)."; }
+};
+let clrArm = false;
+$("#hclr").onclick = () => {
+  if (!clrArm) { clrArm = true; $("#hclr").textContent = "Cliquer encore pour confirmer"; setTimeout(() => { clrArm = false; $("#hclr").textContent = "Effacer l'historique"; }, 4000); return; }
+  WEEKS = []; store.set("daf-weeks", []); clrArm = false; $("#hclr").textContent = "Effacer l'historique"; $("#hmsg").textContent = "Historique effacé."; renderAll();
+};
+function boot() {
+  const w = store.get("daf-weeks"); if (Array.isArray(w)) WEEKS = w;
+  const l = store.get("daf-latest"); if (l && l.data && l.data.activity) { D = l.data; SRC = l.src || SRC; }
+  renderAll();
+}
+boot();
+}
+</script>
+</body>
+</html>
