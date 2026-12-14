@@ -10,36 +10,36 @@ Outil web autonome (un seul fichier HTML, sans serveur ni installation) qui synt
 - **Bonus par société** : techniciens × montant de la classe pour chaque site, regroupés par société.
 - **Historique** semaine par semaine, avec flèches d'évolution.
 
-> Toutes les données présentes dans ce dépôt sont **fictives** (générées par `tools/gen_demo.py`). Les captures d'écran de l'outil réel sont floutées.
+> Toutes les données présentes dans ce dépôt sont **fictives** (générées par `gen_demo.py`). Les captures d'écran de l'outil réel sont floutées.
 
 ## Captures
 
 ### Synthèse
-![Synthèse de la semaine](screenshots/01-synthese.png)
+![Synthèse de la semaine](01-synthese.png)
 
 ### Résumé par concession
-![Résumé par concession](screenshots/02-resume-concessions.png)
+![Résumé par concession](02-resume-concessions.png)
 
 ### Bonus de fin d'année par société
-![Bonus par société](screenshots/03-bonus-societes.png)
+![Bonus par société](03-bonus-societes.png)
 
 ### Ventes vs objectifs
-![Ventes vs objectifs](screenshots/04-ventes-objectifs.png)
+![Ventes vs objectifs](04-ventes-objectifs.png)
 
 ### DPP Dealers
-![Points DPP des concessionnaires](screenshots/05-dpp-dealers.png)
+![Points DPP des concessionnaires](05-dpp-dealers.png)
 
 ### Service Partners
-![Service Partners](screenshots/06-service-partners.png)
+![Service Partners](06-service-partners.png)
 
 ### Workforce
-![Effectifs techniciens et vendeurs](screenshots/07-workforce.png)
+![Effectifs techniciens et vendeurs](07-workforce.png)
 
 ### Visites prioritaires
-![Qui visiter en priorité](screenshots/08-visites.png)
+![Qui visiter en priorité](08-visites.png)
 
 ### Historique
-![Historique semaine par semaine](screenshots/09-historique.png)
+![Historique semaine par semaine](09-historique.png)
 
 ## Utilisation
 
@@ -51,20 +51,20 @@ Outil web autonome (un seul fichier HTML, sans serveur ni installation) qui synt
 
 Les fichiers sont lus localement dans le navigateur : rien n'est envoyé sur internet.
 
-## Structure
+## Fichiers
 
 ```
-index.html              outil final (généré, autonome)
-build.py                assemble index.html à partir de src/
-src/template.html       interface, calculs, exports
-src/parser.js           lecture des 4 rapports Excel (détection par noms d'onglets et d'en-têtes)
-src/demo-data.json      données de démonstration fictives
-src/vendor/             SheetJS (lecture/écriture Excel)
-tools/gen_demo.py       générateur des données fictives
-screenshots/            captures floutées
+index.html          outil final (généré, autonome)
+build.py            assemble index.html à partir des fichiers sources
+template.html       interface, calculs, exports
+parser.js           lecture des 4 rapports Excel (détection par noms d'onglets et d'en-têtes)
+demo-data.json      données de démonstration fictives
+xlsx.mini.min.js    SheetJS (lecture/écriture Excel)
+gen_demo.py         générateur des données fictives
+*.png               captures floutées
 ```
 
-Après une modification de `src/` :
+Après une modification de `template.html` ou `parser.js` :
 
 ```bash
 python build.py
@@ -72,7 +72,7 @@ python build.py
 
 ## Adapter à son réseau
 
-- Dans `src/template.html`, la constante `NET` fait la correspondance entre les noms du rapport d'activité, les codes de site du DPP et les groupes du WorkForce.
+- Dans `template.html`, la constante `NET` fait la correspondance entre les noms du rapport d'activité, les codes de site du DPP et les groupes du WorkForce.
 - Les montants de bonus par technicien (classes A, B, C) sont modifiables dans l'interface ; les valeurs par défaut du dépôt sont des exemples.
 
 ## Technologies
