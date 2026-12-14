@@ -78,3 +78,6 @@ python build.py
 ## Technologies
 
 HTML, CSS et JavaScript sans framework. Lecture et écriture des fichiers Excel avec [SheetJS Community Edition](https://sheetjs.com) (licence Apache 2.0), embarquée dans le fichier.
+
+**Auteur :** Eya Lahouel – EFREI Paris, PACCAR 2026
+
